@@ -3,54 +3,233 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Testing Battleground</title>
+  <title>Cosmos3 Nano — Text to Video</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
-      display: grid;
-      place-items: center;
       font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 30% 20%, #1e293b, #0f172a 60%);
+      background: radial-gradient(circle at 30% 10%, #1e293b, #0f172a 60%);
       color: #e2e8f0;
-      text-align: center;
-      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      padding: 2.5rem 1.25rem;
     }
-    .card {
-      max-width: 640px;
-      padding: 3rem;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-    }
+    .wrap { width: 100%; max-width: 760px; }
     h1 {
-      font-size: clamp(2rem, 5vw, 3rem);
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
       background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      margin-bottom: 1rem;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      margin-bottom: 0.4rem;
     }
-    p { color: #94a3b8; line-height: 1.6; font-size: 1.1rem; }
-    .badge {
+    .sub { color: #94a3b8; margin-bottom: 1.75rem; font-size: 0.95rem; }
+    .card {
+      border: 1px solid #334155;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 0.4rem; }
+    textarea, input, select {
+      width: 100%;
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      color: #e2e8f0;
+      padding: 0.7rem 0.8rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    .row { display: flex; gap: 0.9rem; margin-top: 1rem; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 140px; }
+    button {
+      margin-top: 1.25rem;
+      width: 100%;
+      padding: 0.85rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #06121f;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: opacity 0.2s;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #94a3b8;
+      min-height: 1.2em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .status.error { color: #f87171; }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid #334155;
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    video { width: 100%; border-radius: 12px; margin-top: 0.5rem; background: #000; }
+    .download {
       display: inline-block;
-      margin-top: 1.5rem;
-      padding: 0.4rem 1rem;
+      margin-top: 1rem;
+      padding: 0.6rem 1.1rem;
       border: 1px solid #475569;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      color: #cbd5e1;
+      border-radius: 9px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.9rem;
     }
+    .download:hover { background: #1e293b; }
+    .hidden { display: none; }
+    .hint { font-size: 0.78rem; color: #64748b; margin-top: 0.5rem; }
   </style>
 </head>
 <body>
-  <main class="card">
-    <h1>AI Testing Battleground</h1>
-    <p>Deployed on Vercel. This is a sandbox for experimenting with AI-generated changes &mdash; edit, push, and watch it redeploy.</p>
-    <span class="badge">🚀 Live &amp; ready</span>
-  </main>
+  <div class="wrap">
+    <h1>Cosmos3 Nano</h1>
+    <p class="sub">Physics-aware text-to-video, powered by NVIDIA's free Cosmos3 Nano endpoint.</p>
+
+    <div class="card">
+      <label for="prompt">Prompt</label>
+      <textarea id="prompt" placeholder="A robot moves through a clean industrial warehouse, dust drifting in shafts of light.">A robot moves through a clean industrial warehouse.</textarea>
+
+      <div class="row">
+        <div>
+          <label for="resolution">Resolution</label>
+          <select id="resolution">
+            <option value="720_16_9">720p · 16:9</option>
+            <option value="480_16_9">480p · 16:9</option>
+            <option value="720_9_16">720p · 9:16</option>
+          </select>
+        </div>
+        <div>
+          <label for="frames">Frames</label>
+          <input id="frames" type="number" value="189" min="1" />
+        </div>
+        <div>
+          <label for="seed">Seed (optional)</label>
+          <input id="seed" type="number" placeholder="random" />
+        </div>
+      </div>
+
+      <button id="go">Generate video</button>
+      <div class="status" id="status"></div>
+      <p class="hint">Generation can take a minute or two — the page polls until it's ready.</p>
+    </div>
+
+    <div class="card hidden" id="result">
+      <video id="video" controls autoplay loop></video>
+      <a class="download" id="download" download="cosmos3-video.mp4">⬇ Download MP4</a>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const goBtn = $("go");
+    const statusEl = $("status");
+    const resultCard = $("result");
+    const videoEl = $("video");
+    const downloadEl = $("download");
+    let pollTimer = null;
+    let objectUrl = null;
+
+    function setStatus(msg, { error = false, spin = false } = {}) {
+      statusEl.className = "status" + (error ? " error" : "");
+      statusEl.innerHTML = (spin ? '<span class="spinner"></span>' : "") +
+        `<span>${msg}</span>`;
+    }
+
+    function base64ToBlobUrl(b64) {
+      // Strip any data-URI prefix if present.
+      const clean = b64.includes(",") ? b64.split(",").pop() : b64;
+      const bytes = atob(clean);
+      const arr = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+      const blob = new Blob([arr], { type: "video/mp4" });
+      return URL.createObjectURL(blob);
+    }
+
+    function showVideo(b64) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = base64ToBlobUrl(b64);
+      videoEl.src = objectUrl;
+      downloadEl.href = objectUrl;
+      resultCard.classList.remove("hidden");
+      setStatus("Done ✅");
+      resetButton();
+    }
+
+    function resetButton() {
+      goBtn.disabled = false;
+      goBtn.textContent = "Generate video";
+    }
+
+    function fail(msg) {
+      setStatus(msg, { error: true });
+      resetButton();
+    }
+
+    async function poll(reqId) {
+      try {
+        const r = await fetch(`/api/status?reqId=${encodeURIComponent(reqId)}`);
+        const data = await r.json();
+        if (!r.ok) return fail(data.error || `Status error (${r.status})`);
+        if (data.status === "done") return showVideo(data.video);
+        const pct = data.percent != null ? ` (${data.percent}%)` : "";
+        setStatus(`Generating${pct}…`, { spin: true });
+        pollTimer = setTimeout(() => poll(reqId), 4000);
+      } catch (e) {
+        fail("Network error while polling: " + e.message);
+      }
+    }
+
+    async function generate() {
+      const prompt = $("prompt").value.trim();
+      if (!prompt) return fail("Please enter a prompt.");
+
+      if (pollTimer) clearTimeout(pollTimer);
+      resultCard.classList.add("hidden");
+      goBtn.disabled = true;
+      goBtn.textContent = "Working…";
+      setStatus("Submitting…", { spin: true });
+
+      const payload = {
+        prompt,
+        resolution: $("resolution").value,
+        num_output_frames: $("frames").value,
+      };
+      const seed = $("seed").value;
+      if (seed !== "") payload.seed = seed;
+
+      try {
+        const r = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await r.json();
+        if (!r.ok) return fail(data.error || `Error (${r.status})`);
+        if (data.status === "done") return showVideo(data.video);
+        if (data.status === "pending") {
+          setStatus("Generating…", { spin: true });
+          return poll(data.reqId);
+        }
+        fail("Unexpected response from server.");
+      } catch (e) {
+        fail("Network error: " + e.message);
+      }
+    }
+
+    goBtn.addEventListener("click", generate);
+  </script>
 </body>
 </html>

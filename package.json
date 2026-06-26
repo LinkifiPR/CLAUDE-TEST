@@ -1,0 +1,7 @@
+{
+  "name": "cosmos3-nano-text-to-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal web app to test NVIDIA Cosmos3 Nano text-to-video on Vercel"
+}
